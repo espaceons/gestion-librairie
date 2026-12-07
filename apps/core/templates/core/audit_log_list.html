@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Journal d'audit - Librairie{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>Journal d'audit</h1>
+                <p>Historique des actions enregistrées sur la plateforme.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'reporting:dashboard' %}" class="btn-link">Tableau de bord</a>
+                <a href="{% url 'core:admin_hub' %}" class="btn-link">Administration</a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Filtres</h2>
+            </div>
+            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Rechercher action ou détail..." style="flex:1 1 220px; padding:9px 12px; border:1px solid var(--border); border-radius:9px;">
+                <input type="text" name="user" value="{{ user_filter|default:'' }}" placeholder="Utilisateur..." style="flex:1 1 180px; padding:9px 12px; border:1px solid var(--border); border-radius:9px;">
+                <button type="submit" class="btn-link btn-primary-link">Filtrer</button>
+                {% if query or user_filter %}
+                    <a href="{% url 'core:audit_logs' %}" class="btn-link">Réinitialiser</a>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Événements enregistrés</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date / Heure</th>
+                            <th>Utilisateur</th>
+                            <th>Action</th>
+                            <th>Détails</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td>{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+                                <td>
+                                    {% if log.user %}
+                                        {{ log.user.username }} ({{ log.user.get_role_display }})
+                                    {% else %}
+                                        Système
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge-pay">{{ log.action }}</span></td>
+                                <td>{{ log.details|default:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="empty-cell">Aucune entrée d'audit trouvée.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

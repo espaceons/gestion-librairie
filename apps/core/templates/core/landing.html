@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block title %}Bienvenue à la Librairie{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 52px 36px;
+        background:
+            radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 45%),
+            linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 18px;
+        margin-bottom: 36px;
+        box-shadow: var(--shadow-md);
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        color: var(--primary-dark);
+        border: 1px solid #bfdbfe;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 999px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .hero-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2563eb;
+    }
+
+    .hero h1 {
+        margin: 0 0 14px 0;
+        font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        color: var(--text-main);
+        max-width: 780px;
+    }
+
+    .hero p {
+        max-width: 720px;
+        color: var(--text-muted);
+        font-size: 1.03rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    .btn-group {
+        margin-top: 26px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-primary:hover {
+        box-shadow: 0 8px 20px rgba(29, 78, 216, 0.32);
+    }
+
+    .btn-secondary {
+        background: #ffffff;
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .section-title {
+        font-size: 1.32rem;
+        margin: 0;
+        letter-spacing: -0.01em;
+        color: var(--text-main);
+    }
+
+    .section-subtitle {
+        font-size: 0.92rem;
+        color: var(--text-soft);
+        margin: 0;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+        gap: 20px;
+        margin-bottom: 36px;
+    }
+
+    .card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: #bfdbfe;
+    }
+
+    .card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--primary-light);
+        color: var(--primary-dark);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 14px;
+    }
+
+    .card h3 {
+        margin: 0 0 8px 0;
+        font-size: 1.08rem;
+        color: var(--text-main);
+    }
+
+    .card p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.93rem;
+        line-height: 1.55;
+    }
+
+    .info-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 18px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .info-item {
+        padding-left: 14px;
+        border-left: 3px solid var(--primary);
+    }
+
+    .info-item strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--text-main);
+        font-size: 0.98rem;
+    }
+
+    .info-item span {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        display: block;
+    }
+
+    @media (max-width: 640px) {
+        .hero {
+            padding: 34px 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <span class="hero-badge">
+        <span class="hero-dot"></span>
+        <span>Librairie • Papeterie • Services</span>
+    </span>
+    <h1>Votre Librairie, Papeterie &amp; Espace Services</h1>
+    <p>
+        Livres, manuels scolaires, fournitures de bureau, listes de rentrée et impression rapide
+        réunis dans une plateforme claire, rapide et fiable pour la boutique et l'équipe.
+    </p>
+    <div class="btn-group">
+        {% if user.is_authenticated %}
+            <a href="{% url 'core:workspace' %}" class="btn btn-primary">Accéder à mon espace</a>
+        {% else %}
+            <a href="{% url 'core:login' %}" class="btn btn-primary">Connexion équipe</a>
+        {% endif %}
+        <a href="{% url 'pos:terminal' %}" class="btn btn-secondary">Point de vente (POS)</a>
+        <a href="{% url 'reporting:dashboard' %}" class="btn btn-secondary">Tableau de bord</a>
+    </div>
+</section>
+
+<div class="section-header">
+    <h2 class="section-title">Pôles et services de la librairie</h2>
+    <p class="section-subtitle">Des outils pensés pour le quotidien en rayon et en caisse</p>
+</div>
+
+<section class="features">
+    <div class="card">
+        <div class="card-icon">01</div>
+        <h3>Catalogue &amp; ISBN</h3>
+        <p>Référencement rapide par code-barres, gestion des stocks et alertes de réapprovisionnement.</p>
+    </div>
+    <div class="card">
+        <div class="card-icon">02</div>
+        <h3>Rentrée Scolaire</h3>
+        <p>Listes par établissement et niveau scolaire pour préparer les paniers rapidement.</p>
+    </div>
+    <div class="card">
+        <div class="card-icon">03</div>
+        <h3>Impression &amp; Commandes</h3>
+        <p>Suivi des travaux d'impression et commandes spéciales d'ouvrages avec acompte.</p>
+    </div>
+    <div class="card">
+        <div class="card-icon">04</div>
+        <h3>Caisse &amp; Pilotage</h3>
+        <p>Encaissement fluide, suivi des ventes et journalisation des actions sensibles.</p>
+    </div>
+</section>
+
+<section class="info-strip">
+    <div class="info-item">
+        <strong>Préparation rentrée</strong>
+        <span>Paniers scolaires par école et niveau pour limiter l'attente en caisse.</span>
+    </div>
+    <div class="info-item">
+        <strong>Commandes spéciales</strong>
+        <span>Recherche d'ouvrages indisponibles avec suivi d'acompte et réception.</span>
+    </div>
+    <div class="info-item">
+        <strong>Traçabilité &amp; sécurité</strong>
+        <span>Accès par rôle et journal d'audit disponible pour la direction.</span>
+    </div>
+</section>
+{% endblock %}

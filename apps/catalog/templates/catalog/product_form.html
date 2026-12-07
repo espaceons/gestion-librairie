@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} - Catalogue{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/product_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>{{ page_title }}</h1>
+                <p>Renseignez les informations de l'article, ses prix, son stock et les métadonnées livre si applicable.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'catalog:product_list' %}" class="btn-link">Retour aux articles</a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Fiche de l'article</h2>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="product-form-card" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <ul class="field-errors" style="margin-bottom:16px;">
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="form-sections">
+                    <div class="form-block">
+                        <h3 class="form-block-title">Identification &amp; classement</h3>
+                        <div class="form-grid-2">
+                            <div class="field-group field-group--full">
+                                <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                                {{ form.title }}
+                                {% if form.title.help_text %}<span class="field-help">{{ form.title.help_text }}</span>{% endif %}
+                                {% if form.title.errors %}<ul class="field-errors">{% for err in form.title.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.sku.id_for_label }}">{{ form.sku.label }}</label>
+                                {{ form.sku }}
+                                {% if form.sku.help_text %}<span class="field-help">{{ form.sku.help_text }}</span>{% endif %}
+                                {% if form.sku.errors %}<ul class="field-errors">{% for err in form.sku.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.barcode.id_for_label }}">{{ form.barcode.label }}</label>
+                                {{ form.barcode }}
+                                {% if form.barcode.help_text %}<span class="field-help">{{ form.barcode.help_text }}</span>{% endif %}
+                                {% if form.barcode.errors %}<ul class="field-errors">{% for err in form.barcode.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.product_type.id_for_label }}">{{ form.product_type.label }}</label>
+                                {{ form.product_type }}
+                                {% if form.product_type.errors %}<ul class="field-errors">{% for err in form.product_type.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                                {{ form.category }}
+                                {% if form.category.errors %}<ul class="field-errors">{% for err in form.category.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group field-group--full">
+                                <label for="{{ form.supplier.id_for_label }}">{{ form.supplier.label }}</label>
+                                {{ form.supplier }}
+                                {% if form.supplier.errors %}<ul class="field-errors">{% for err in form.supplier.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-block">
+                        <h3 class="form-block-title">Tarification &amp; stock</h3>
+                        <div class="form-grid-2">
+                            <div class="field-group">
+                                <label for="{{ form.purchase_price.id_for_label }}">{{ form.purchase_price.label }}</label>
+                                {{ form.purchase_price }}
+                                {% if form.purchase_price.errors %}<ul class="field-errors">{% for err in form.purchase_price.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.selling_price.id_for_label }}">{{ form.selling_price.label }}</label>
+                                {{ form.selling_price }}
+                                {% if form.selling_price.errors %}<ul class="field-errors">{% for err in form.selling_price.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.tax_rate.id_for_label }}">{{ form.tax_rate.label }}</label>
+                                {{ form.tax_rate }}
+                                {% if form.tax_rate.errors %}<ul class="field-errors">{% for err in form.tax_rate.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.stock_qty.id_for_label }}">{{ form.stock_qty.label }}</label>
+                                {{ form.stock_qty }}
+                                {% if form.stock_qty.errors %}<ul class="field-errors">{% for err in form.stock_qty.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.min_stock_alert.id_for_label }}">{{ form.min_stock_alert.label }}</label>
+                                {{ form.min_stock_alert }}
+                                {% if form.min_stock_alert.errors %}<ul class="field-errors">{% for err in form.min_stock_alert.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group" style="justify-content:flex-end;">
+                                <div class="checkbox-row">
+                                    {{ form.is_active }}
+                                    <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+                                </div>
+                                {% if form.is_active.errors %}<ul class="field-errors">{% for err in form.is_active.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-block">
+                        <h3 class="form-block-title">Métadonnées livre &amp; visuel</h3>
+                        <div class="form-grid-2">
+                            <div class="field-group">
+                                <label for="{{ form.isbn.id_for_label }}">{{ form.isbn.label }}</label>
+                                {{ form.isbn }}
+                                {% if form.isbn.errors %}<ul class="field-errors">{% for err in form.isbn.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.author.id_for_label }}">{{ form.author.label }}</label>
+                                {{ form.author }}
+                                {% if form.author.errors %}<ul class="field-errors">{% for err in form.author.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.publisher.id_for_label }}">{{ form.publisher.label }}</label>
+                                {{ form.publisher }}
+                                {% if form.publisher.errors %}<ul class="field-errors">{% for err in form.publisher.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.school_level.id_for_label }}">{{ form.school_level.label }}</label>
+                                {{ form.school_level }}
+                                {% if form.school_level.errors %}<ul class="field-errors">{% for err in form.school_level.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group field-group--full">
+                                <label for="{{ form.cover_image.id_for_label }}">{{ form.cover_image.label }}</label>
+                                {{ form.cover_image }}
+                                {% if form.cover_image.errors %}<ul class="field-errors">{% for err in form.cover_image.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'catalog:product_list' %}" class="btn-cancel">Annuler</a>
+                    <button type="submit" class="btn-save">Enregistrer</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

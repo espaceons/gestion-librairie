@@ -1,0 +1,31 @@
+<!-- templates/partials/navbar.html -->
+<header>
+    <nav>
+        <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+            <a href="{% url 'core:landing' %}" class="brand">
+                <span class="brand-mark">L</span>
+                <span>Librairie &amp; Papeterie</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'core:landing' %}">Accueil</a>
+                <a href="{% url 'pos:terminal' %}">Caisse (POS)</a>
+                <a href="{% url 'reporting:dashboard' %}">Tableau de bord</a>
+                <a href="{% url 'catalog:category_list' %}">Catalogue</a>
+                <a href="{% url 'core:admin_hub' %}">Administration</a>
+            </div>
+        </div>
+
+        <div class="nav-user">
+            {% if user.is_authenticated %}
+                <span class="user-chip">{{ user.username }} • {{ user.get_role_display }}</span>
+                <form method="post" action="{% url 'core:logout' %}" style="display:inline; margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{% url 'core:login' %}" class="btn-nav-login">Connexion</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>

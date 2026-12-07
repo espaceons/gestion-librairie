@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Administration - Librairie{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>Espace d'administration</h1>
+                <p>Gestion de l'équipe, des rôles et accès aux modules personnalisés.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'reporting:dashboard' %}" class="btn-link">Tableau de bord</a>
+                <a href="{% url 'core:audit_logs' %}" class="btn-link">Journal d'audit</a>
+            </div>
+        </section>
+
+        <div class="grid-2">
+            <section class="panel panel-compact">
+                <div class="panel-head">
+                    <h2>Ajouter un membre d'équipe</h2>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ create_form.as_p }}
+                    <button type="submit" class="btn-link btn-primary-link">Créer le compte</button>
+                </form>
+            </section>
+
+            <section class="panel panel-compact">
+                <div class="panel-head">
+                    <h2>Comptes &amp; rôles</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Identifiant</th>
+                                <th>Rôle</th>
+                                <th>Statut</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in staff_users %}
+                                <tr>
+                                    <td><strong>{{ u.username }}</strong></td>
+                                    <td>{{ u.get_role_display }}</td>
+                                    <td>
+                                        {% if u.is_active %}
+                                            <span class="badge-pay">Actif</span>
+                                        {% else %}
+                                            <span class="stock-danger">Inactif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><a href="{% url 'core:staff_user_update' u.pk %}">Modifier</a></td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="empty-cell">Aucun utilisateur enregistré.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

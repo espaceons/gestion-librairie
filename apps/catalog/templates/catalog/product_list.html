@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Produits &amp; Stock - Librairie{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>Produits &amp; Stock</h1>
+                <p>Recherche par SKU, code-barres ou ISBN, suivi des stocks et fiches articles.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'catalog:product_create' %}" class="btn-link btn-primary-link">+ Ajouter un produit</a>
+                <a href="{% url 'catalog:category_list' %}" class="btn-link">Catégories</a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Filtrer les produits</h2>
+            </div>
+            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher SKU, code-barres, ISBN, titre, auteur..." style="flex:1 1 260px; padding:9px 12px; border:1px solid var(--border); border-radius:9px;">
+                <select name="type" style="min-width:180px; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-surface);">
+                    <option value="">Tous les types</option>
+                    {% for val, label in product_types %}
+                        <option value="{{ val }}" {% if product_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-link btn-primary-link">Filtrer</button>
+                {% if q or product_type %}
+                    <a href="{% url 'catalog:product_list' %}" class="btn-link">Réinitialiser</a>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Liste des produits</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Code-barres / ISBN</th>
+                            <th>Titre</th>
+                            <th>Type</th>
+                            <th>Prix vente</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                            <tr>
+                                <td>{{ p.sku }}</td>
+                                <td>
+                                    {% if p.book_meta %}
+                                        {{ p.book_meta.isbn }}
+                                    {% else %}
+                                        {{ p.barcode|default:"—" }}
+                                    {% endif %}
+                                </td>
+                                <td><a href="{% url 'catalog:product_detail' p.pk %}">{{ p.title }}</a></td>
+                                <td><span class="badge-pay">{{ p.get_product_type_display }}</span></td>
+                                <td><strong>{{ p.selling_price }}</strong></td>
+                                <td>
+                                    {% if p.stock_qty <= 0 %}
+                                        <span class="stock-danger">{{ p.stock_qty }} • Rupture</span>
+                                    {% elif p.stock_qty <= p.min_stock_alert %}
+                                        <span class="stock-warning">{{ p.stock_qty }} • Bas</span>
+                                    {% else %}
+                                        <strong>{{ p.stock_qty }}</strong>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'catalog:product_detail' p.pk %}">Détail</a> |
+                                    <a href="{% url 'catalog:product_update' p.pk %}">Modifier</a> |
+                                    <a href="{% url 'catalog:product_delete' p.pk %}" style="color:#b91c1c;">Supprimer</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">Aucun produit trouvé.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

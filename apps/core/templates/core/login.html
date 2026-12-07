@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Connexion - Librairie{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-wrapper {
+        max-width: 420px;
+        margin: 40px auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .login-wrapper h1 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        font-size: 1.5rem;
+    }
+    .login-subtitle {
+        color: #6b7280;
+        font-size: 0.92rem;
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+    .form-group {
+        margin-bottom: 16px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 6px;
+        font-size: 0.92rem;
+    }
+    .form-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 0.95rem;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #1e40af;
+    }
+    .error-box {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+    }
+    .field-errors {
+        color: #b91c1c;
+        font-size: 0.85rem;
+        margin-top: 4px;
+    }
+    .btn-submit {
+        width: 100%;
+        padding: 11px 16px;
+        background: #1e40af;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    .btn-submit:hover {
+        background: #1d4ed8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <h1>Connexion équipe</h1>
+    <p class="login-subtitle">Accédez à votre espace selon votre rôle (caisse, impression, gestion).</p>
+
+    {% if form.non_field_errors %}
+        <div class="error-box">
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="field-errors">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+                <div class="field-errors">{{ form.password.errors }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn-submit">Se connecter</button>
+    </form>
+</div>
+{% endblock %}

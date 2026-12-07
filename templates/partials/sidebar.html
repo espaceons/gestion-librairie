@@ -1,0 +1,59 @@
+<!-- apps/reporting/templates/reporting/partials/sidebar.html -->
+<aside id="dashSidebar" class="dash-sidebar" aria-label="Navigation tableau de bord">
+    <div class="sidebar-title">Navigation</div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'reporting:dashboard' %}" class="sidebar-link is-active">
+            <span>Tableau de bord</span>
+        </a>
+
+        <div class="sidebar-group">
+            <a href="{% url 'pos:terminal' %}" class="sidebar-link">
+                <span>Caisse (POS)</span>
+            </a>
+            <div class="sidebar-subnav">
+                <a href="{% url 'pos:terminal' %}" class="sidebar-sublink">Terminal de vente</a>
+            </div>
+        </div>
+
+        <div class="sidebar-group">
+            <a href="{% url 'catalog:category_list' %}" class="sidebar-link">
+                <span>Catalogue</span>
+            </a>
+            <div class="sidebar-subnav">
+                <a href="{% url 'catalog:category_list' %}" class="sidebar-sublink">Liste catégories</a>
+                <a href="{% url 'catalog:category_create' %}" class="sidebar-sublink">Ajouter catégorie</a>
+            </div>
+        </div>
+
+        <div class="sidebar-group">
+            <a href="{% url 'catalog:product_list' %}" class="sidebar-link">
+                <span>Produit</span>
+                {% if low_stock_products %}
+                    <span class="sidebar-badge">{{ low_stock_products|length }}</span>
+                {% endif %}
+            </a>
+            <div class="sidebar-subnav">
+                <a href="{% url 'catalog:product_list' %}" class="sidebar-sublink">Liste produits</a>
+                <a href="{% url 'catalog:product_create' %}" class="sidebar-sublink">Ajouter produit</a>
+            </div>
+        </div>
+
+        <div class="sidebar-group">
+            <a href="{% url 'core:audit_logs' %}" class="sidebar-link">
+                <span>Journal d'audit</span>
+            </a>
+            <div class="sidebar-subnav">
+                <a href="{% url 'core:audit_logs' %}" class="sidebar-sublink">Liste des journaux</a>
+            </div>
+        </div>
+
+        <div class="sidebar-group">
+            <a href="{% url 'core:admin_hub' %}" class="sidebar-link">
+                <span>Administration</span>
+            </a>
+            <div class="sidebar-subnav">
+                <a href="{% url 'core:admin_hub' %}" class="sidebar-sublink">Gestion équipe &amp; rôles</a>
+            </div>
+        </div>
+    </nav>
+</aside>

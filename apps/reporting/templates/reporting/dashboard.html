@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tableau de bord - Librairie{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>Tableau de bord</h1>
+                <p>Vue globale des ventes, alertes de stock et accès rapides à la gestion.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">
+                    Menu latéral
+                </button>
+                <a href="{% url 'pos:terminal' %}" class="btn-link btn-primary-link">Ouvrir la caisse</a>
+                <a href="{% url 'catalog:category_list' %}" class="btn-link">Catalogue</a>
+                <a href="{% url 'catalog:product_list' %}" class="btn-link">Produit</a>
+                <a href="{% url 'core:audit_logs' %}" class="btn-link">Journal d'audit</a>
+                <a href="{% url 'core:admin_hub' %}" class="btn-link">Administration</a>
+            </div>
+        </section>
+
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Chiffre d'affaires total</div>
+                <div class="kpi-value">{{ total_sales|default:"0.000" }}</div>
+                <div class="kpi-sub">Cumul des ventes enregistrées ({{ sales_count|default:0 }} tickets)</div>
+            </div>
+
+            <div class="kpi-card {% if low_stock_products %}kpi-alert{% endif %}">
+                <div class="kpi-label">Articles en alerte stock</div>
+                <div class="kpi-value">{{ low_stock_products|length }}</div>
+                <div class="kpi-sub">Stock inférieur ou égal au seuil minimum</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Articles actifs au catalogue</div>
+                <div class="kpi-value">{{ active_products_count|default:0 }}</div>
+                <div class="kpi-sub">Références disponibles en boutique</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Utilisateur connecté</div>
+                <div class="kpi-value">{{ request.user.username }}</div>
+                <div class="kpi-sub">{{ request.user.get_role_display }}</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Alertes de stock bas</h2>
+                <a href="{% url 'catalog:product_list' %}">Voir tous les articles</a>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Article</th>
+                            <th>Type</th>
+                            <th>Stock actuel</th>
+                            <th>Seuil alerte</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in low_stock_products %}
+                            <tr>
+                                <td>{{ item.sku }}</td>
+                                <td><a href="{% url 'catalog:product_detail' item.pk %}">{{ item.title }}</a></td>
+                                <td>{{ item.get_product_type_display }}</td>
+                                <td>
+                                    {% if item.stock_qty <= 0 %}
+                                        <span class="stock-danger">{{ item.stock_qty }} • Rupture</span>
+                                    {% else %}
+                                        <span class="stock-warning">{{ item.stock_qty }} • Bas</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.min_stock_alert }}</td>
+                                <td><a href="{% url 'catalog:product_detail' item.pk %}">Réapprovisionner</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty-cell">
+                                    Aucun article sous le seuil d'alerte de stock.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="grid-2">
+            <section class="panel panel-compact">
+                <div class="panel-head">
+                    <h2>Ventes récentes</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Date</th>
+                                <th>Paiement</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in recent_sales %}
+                                <tr>
+                                    <td>#{{ sale.id }}</td>
+                                    <td>{{ sale.created_at|date:"d/m/Y H:i" }}</td>
+                                    <td><span class="badge-pay">{{ sale.get_payment_method_display }}</span></td>
+                                    <td><strong>{{ sale.total_amount }}</strong></td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="empty-cell">
+                                        Aucune vente enregistrée pour l'instant.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel panel-compact">
+                <div class="panel-head">
+                    <h2>Articles les plus vendus</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Article</th>
+                                <th>Quantité vendue</th>
+                                <th>Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in top_products %}
+                                <tr>
+                                    <td>{{ row.product__title }}</td>
+                                    <td><strong>{{ row.total_qty }}</strong></td>
+                                    <td>{{ row.total_amount|default:"0.000" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="empty-cell">
+                                        Aucune donnée de vente disponible.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggleBtn = document.getElementById("sidebarToggle");
+        const sidebar = document.getElementById("dashSidebar");
+        if (toggleBtn && sidebar) {
+            toggleBtn.addEventListener("click", function () {
+                const isOpen = sidebar.classList.toggle("is-open");
+                toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            });
+        }
+    });
+</script>
+{% endblock %}

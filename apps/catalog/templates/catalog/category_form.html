@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} - Catalogue{% endblock %}
+
+{% block content %}
+<h1>{{ page_title }}</h1>
+
+<form method="post" style="background:#fff; padding:20px; border:1px solid #e5e7eb; border-radius:8px; max-width:520px;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div style="margin-top:16px; display:flex; gap:10px;">
+        <button type="submit">Enregistrer</button>
+        <a href="{% url 'catalog:category_list' %}">Annuler</a>
+    </div>
+</form>
+{% endblock %}

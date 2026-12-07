@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} - Catalogue{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+    <h1>{{ product.title }}</h1>
+    <div>
+        <a href="{% url 'catalog:product_update' product.pk %}">Modifier</a> |
+        <a href="{% url 'catalog:product_delete' product.pk %}">Supprimer</a> |
+        <a href="{% url 'catalog:product_list' %}">Retour au catalogue</a>
+    </div>
+</div>
+
+<div style="background:#fff; padding:18px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:24px;">
+    <p><strong>SKU :</strong> {{ product.sku }} | <strong>Code-barres :</strong> {{ product.barcode|default:"—" }}</p>
+    <p><strong>Type :</strong> {{ product.get_product_type_display }} | <strong>Catégorie :</strong> {{ product.category|default:"—" }}</p>
+    <p><strong>Prix d'achat :</strong> {{ product.purchase_price }} | <strong>Prix de vente :</strong> {{ product.selling_price }} | <strong>TVA :</strong> {{ product.tax_rate }}%</p>
+    <p><strong>Stock actuel :</strong> {{ product.stock_qty }} (Seuil alerte : {{ product.min_stock_alert }})</p>
+    {% if product.book_meta %}
+        <hr>
+        <p><strong>ISBN :</strong> {{ product.book_meta.isbn }}</p>
+        <p><strong>Auteur :</strong> {{ product.book_meta.author|default:"—" }}</p>
+        <p><strong>Éditeur :</strong> {{ product.book_meta.publisher|default:"—" }}</p>
+        <p><strong>Niveau scolaire :</strong> {{ product.book_meta.school_level|default:"—" }}</p>
+    {% endif %}
+</div>
+
+<h2>Enregistrer un mouvement de stock</h2>
+<form method="post" style="background:#fff; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:24px;">
+    {% csrf_token %}
+    {{ movement_form.as_p }}
+    <button type="submit">Appliquer le mouvement</button>
+</form>
+
+<h2>Historique des mouvements</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%" style="border-collapse:collapse; background:#fff;">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Variation</th>
+            <th>Note</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in movements %}
+            <tr>
+                <td>{{ m.created_at|date:"d/m/Y H:i" }}</td>
+                <td>{{ m.get_movement_type_display }}</td>
+                <td>{{ m.quantity }}</td>
+                <td>{{ m.note|default:"—" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center;">Aucun mouvement enregistré.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

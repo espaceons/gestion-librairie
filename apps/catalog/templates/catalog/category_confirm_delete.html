@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Supprimer {{ category.name }}{% endblock %}
+
+{% block content %}
+<h1>Confirmer la suppression</h1>
+<p>Voulez-vous vraiment supprimer la catégorie <strong>{{ category.name }}</strong> ?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+    <a href="{% url 'catalog:category_list' %}">Annuler</a>
+</form>
+{% endblock %}

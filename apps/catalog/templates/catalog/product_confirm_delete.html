@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Supprimer {{ product.title }}{% endblock %}
+
+{% block content %}
+<h1>Confirmer la suppression</h1>
+<p>Voulez-vous vraiment supprimer l'article <strong>{{ product.title }}</strong> ({{ product.sku }}) ?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+    <a href="{% url 'catalog:product_detail' product.pk %}">Annuler</a>
+</form>
+{% endblock %}

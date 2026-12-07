@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Modifier {{ member.username }}{% endblock %}
+
+{% block content %}
+<h1>Modifier l'utilisateur : {{ member.username }}</h1>
+
+<form method="post" style="background:#fff; padding:20px; border:1px solid #e5e7eb; border-radius:8px; max-width:520px;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div style="margin-top:16px; display:flex; gap:10px;">
+        <button type="submit">Enregistrer</button>
+        <a href="{% url 'core:admin_hub' %}">Retour</a>
+    </div>
+</form>
+{% endblock %}
