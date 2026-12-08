@@ -4,6 +4,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/product_form.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -14,7 +15,7 @@
         <section class="dash-hero">
             <div>
                 <h1>Journal d'audit</h1>
-                <p>Historique des actions enregistrées sur la plateforme.</p>
+                <p>Suivi des créations, modifications et suppressions sur les utilisateurs, produits et catégories.</p>
             </div>
             <div class="quick-links">
                 <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
@@ -27,28 +28,46 @@
             <div class="panel-head">
                 <h2>Filtres</h2>
             </div>
-            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Rechercher action ou détail..." style="flex:1 1 220px; padding:9px 12px; border:1px solid var(--border); border-radius:9px;">
-                <input type="text" name="user" value="{{ user_filter|default:'' }}" placeholder="Utilisateur..." style="flex:1 1 180px; padding:9px 12px; border:1px solid var(--border); border-radius:9px;">
-                <button type="submit" class="btn-link btn-primary-link">Filtrer</button>
-                {% if query or user_filter %}
-                    <a href="{% url 'core:audit_logs' %}" class="btn-link">Réinitialiser</a>
+            <form method="get" class="filter-bar">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ query|default:'' }}"
+                    placeholder="Rechercher nom, SKU, action ou détail..."
+                    class="filter-field filter-field--wide"
+                >
+                <input
+                    type="text"
+                    name="user"
+                    value="{{ user_filter|default:'' }}"
+                    placeholder="Utilisateur..."
+                    class="filter-field"
+                >
+                <select name="entity" class="filter-field">
+                    <option value="">Toutes les entités</option>
+                    <option value="user" {% if entity_filter == "user" %}selected{% endif %}>Utilisateurs</option>
+                    <option value="product" {% if entity_filter == "product" %}selected{% endif %}>Produits &amp; Stock</option>
+                    <option value="category" {% if entity_filter == "category" %}selected{% endif %}>Catégories</option>
+                </select>
+                <button type="submit" class="btn-save">Filtrer</button>
+                {% if query or user_filter or entity_filter %}
+                    <a href="{% url 'core:audit_logs' %}" class="btn-cancel">Réinitialiser</a>
                 {% endif %}
             </form>
         </section>
 
         <section class="panel">
             <div class="panel-head">
-                <h2>Événements enregistrés</h2>
+                <h2>Événements enregistrés ({{ logs|length }})</h2>
             </div>
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
                         <tr>
                             <th>Date / Heure</th>
-                            <th>Utilisateur</th>
+                            <th>Auteur</th>
                             <th>Action</th>
-                            <th>Détails</th>
+                            <th>Informations capturées</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -57,13 +76,22 @@
                                 <td>{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
                                 <td>
                                     {% if log.user %}
-                                        {{ log.user.username }} ({{ log.user.get_role_display }})
+                                        <strong>{{ log.user.username }}</strong>
+                                        <span class="kpi-sub">({{ log.user.get_role_display }})</span>
                                     {% else %}
                                         Système
                                     {% endif %}
                                 </td>
-                                <td><span class="badge-pay">{{ log.action }}</span></td>
-                                <td>{{ log.details|default:"—" }}</td>
+                                <td>
+                                    {% if "SUPPRESSION" in log.action %}
+                                        <span class="stock-danger">{{ log.action }}</span>
+                                    {% elif "MODIFICATION" in log.action or "MOUVEMENT" in log.action %}
+                                        <span class="stock-warning">{{ log.action }}</span>
+                                    {% else %}
+                                        <span class="badge-pay">{{ log.action }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ log.details|default:"—" }}</strong></td>
                             </tr>
                         {% empty %}
                             <tr>

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mouvements de stock - Catalogue{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>Mouvements de stock</h1>
+                <p>Suivi des entrées, sorties, ventes et ajustements d'inventaire.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'catalog:product_list' %}" class="btn-link btn-primary-link">Liste produits</a>
+                <a href="{% url 'reporting:dashboard' %}" class="btn-link">Tableau de bord</a>
+            </div>
+        </section>
+
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Mouvements affichés</div>
+                <div class="kpi-value">{{ movements|length }}</div>
+                <div class="kpi-sub">Historique filtré des opérations</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Entrées stock</div>
+                <div class="kpi-value">{{ total_in|default:0 }}</div>
+                <div class="kpi-sub">Réceptions et réapprovisionnements</div>
+            </div>
+
+            <div class="kpi-card {% if low_stock_products %}kpi-alert{% endif %}">
+                <div class="kpi-label">Sorties / Ajustements</div>
+                <div class="kpi-value">{{ total_out|default:0 }}</div>
+                <div class="kpi-sub">Ventes et régularisations de stock</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Filtrer les mouvements</h2>
+            </div>
+            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ q|default:'' }}"
+                    placeholder="Rechercher produit, SKU ou note..."
+                    style="flex:1 1 240px; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-surface); color:var(--text-main);"
+                >
+                <select
+                    name="type"
+                    style="min-width:190px; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-surface); color:var(--text-main);"
+                >
+                    <option value="">Tous les types</option>
+                    {% for val, label in movement_types %}
+                        <option value="{{ val }}" {% if movement_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-link btn-primary-link" style="cursor:pointer;">Filtrer</button>
+                {% if q or movement_type %}
+                    <a href="{% url 'catalog:stock_movement_list' %}" class="btn-link">Réinitialiser</a>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Journal des mouvements de stock</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date / Heure</th>
+                            <th>Article</th>
+                            <th>SKU</th>
+                            <th>Type</th>
+                            <th>Variation</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in movements %}
+                            <tr>
+                                <td>{{ m.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if m.product %}
+                                        <a href="{% url 'catalog:product_detail' m.product.pk %}">{{ m.product.title }}</a>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ m.product.sku|default:"—" }}</td>
+                                <td><span class="badge-pay">{{ m.get_movement_type_display }}</span></td>
+                                <td>
+                                    {% if m.quantity < 0 %}
+                                        <span class="stock-danger">{{ m.quantity }}</span>
+                                    {% elif m.quantity == 0 %}
+                                        <span class="stock-warning">{{ m.quantity }}</span>
+                                    {% else %}
+                                        <strong>+{{ m.quantity }}</strong>
+                                    {% endif %}
+                                </td>
+                                <td>{{ m.note|default:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty-cell">Aucun mouvement de stock enregistré.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

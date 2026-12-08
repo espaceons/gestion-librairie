@@ -1,15 +1,80 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ page_title }} - Catalogue{% endblock %}
 
-{% block content %}
-<h1>{{ page_title }}</h1>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/product_form.css' %}">
+{% endblock %}
 
-<form method="post" style="background:#fff; padding:20px; border:1px solid #e5e7eb; border-radius:8px; max-width:520px;">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <div style="margin-top:16px; display:flex; gap:10px;">
-        <button type="submit">Enregistrer</button>
-        <a href="{% url 'catalog:category_list' %}">Annuler</a>
+{% block content %}
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>{{ page_title }}</h1>
+                <p>Définissez le nom de la catégorie, sa catégorie parente et sa visibilité sur la vitrine.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'catalog:category_list' %}" class="btn-link">Retour aux catégories</a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Informations de la catégorie</h2>
+            </div>
+
+            <form method="post" class="product-form-card" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <ul class="field-errors" style="margin-bottom:16px;">
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="form-sections">
+                    <div class="form-block">
+                        <h3 class="form-block-title">Paramètres de la catégorie</h3>
+                        <div class="form-grid-2">
+                            <div class="field-group">
+                                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                                {{ form.name }}
+                                {% if form.name.help_text %}<span class="field-help">{{ form.name.help_text }}</span>{% endif %}
+                                {% if form.name.errors %}<ul class="field-errors">{% for err in form.name.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <label for="{{ form.parent.id_for_label }}">{{ form.parent.label }}</label>
+                                {{ form.parent }}
+                                {% if form.parent.help_text %}<span class="field-help">{{ form.parent.help_text }}</span>{% endif %}
+                                {% if form.parent.errors %}<ul class="field-errors">{% for err in form.parent.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group field-group--full">
+                                <div class="checkbox-row">
+                                    {{ form.show_on_landing }}
+                                    <label for="{{ form.show_on_landing.id_for_label }}">{{ form.show_on_landing.label }}</label>
+                                </div>
+                                {% if form.show_on_landing.help_text %}<span class="field-help">{{ form.show_on_landing.help_text }}</span>{% endif %}
+                                {% if form.show_on_landing.errors %}<ul class="field-errors">{% for err in form.show_on_landing.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'catalog:category_list' %}" class="btn-cancel">Annuler</a>
+                    <button type="submit" class="btn-save">Enregistrer</button>
+                </div>
+            </form>
+        </section>
     </div>
-</form>
+</div>
 {% endblock %}

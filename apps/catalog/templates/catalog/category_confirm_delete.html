@@ -1,13 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Supprimer {{ category.name }}{% endblock %}
+{% load static %}
+{% block title %}Supprimer {{ category.name }} - Catalogue{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>Confirmer la suppression</h1>
-<p>Voulez-vous vraiment supprimer la catégorie <strong>{{ category.name }}</strong> ?</p>
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
 
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Oui, supprimer</button>
-    <a href="{% url 'catalog:category_list' %}">Annuler</a>
-</form>
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>Supprimer la catégorie</h1>
+                <p>Confirmation de suppression définitive depuis le catalogue.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'catalog:category_list' %}" class="btn-link">Retour aux catégories</a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Confirmer la suppression</h2>
+            </div>
+
+            <p style="margin:0 0 18px 0; color:var(--text-muted);">
+                Voulez-vous vraiment supprimer la catégorie <strong style="color:var(--text-main);">{{ category.name }}</strong> ?
+                Cette action est irréversible.
+            </p>
+
+            <form method="post" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                {% csrf_token %}
+                <button type="submit" class="btn-link" style="background:#b91c1c; color:#ffffff; border-color:#b91c1c; cursor:pointer;">
+                    Oui, supprimer
+                </button>
+                <a href="{% url 'catalog:category_list' %}" class="btn-link">Annuler</a>
+            </form>
+        </section>
+    </div>
+</div>
 {% endblock %}

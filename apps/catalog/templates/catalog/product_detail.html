@@ -1,60 +1,128 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ product.title }} - Catalogue{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/product_form.css' %}">
+{% endblock %}
+
 {% block content %}
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
-    <h1>{{ product.title }}</h1>
-    <div>
-        <a href="{% url 'catalog:product_update' product.pk %}">Modifier</a> |
-        <a href="{% url 'catalog:product_delete' product.pk %}">Supprimer</a> |
-        <a href="{% url 'catalog:product_list' %}">Retour au catalogue</a>
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
+
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>{{ product.title }}</h1>
+                <p>Fiche article, niveau de stock, mouvements et métadonnées livre.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'catalog:product_update' product.pk %}" class="btn-link btn-primary-link">Modifier</a>
+                <a href="{% url 'catalog:product_delete' product.pk %}" class="btn-link btn-danger-outline">Supprimer</a>
+                <a href="{% url 'catalog:product_list' %}" class="btn-link">Retour au catalogue</a>
+            </div>
+        </section>
+
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Prix de vente</div>
+                <div class="kpi-value">{{ product.selling_price }}</div>
+                <div class="kpi-sub">Achat : {{ product.purchase_price }} • TVA : {{ product.tax_rate }}%</div>
+            </div>
+
+            <div class="kpi-card {% if product.stock_qty <= product.min_stock_alert %}kpi-alert{% endif %}">
+                <div class="kpi-label">Stock actuel</div>
+                <div class="kpi-value">{{ product.stock_qty }}</div>
+                <div class="kpi-sub">Seuil d'alerte : {{ product.min_stock_alert }}</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Type d'article</div>
+                <div class="kpi-value kpi-value--compact">{{ product.get_product_type_display }}</div>
+                <div class="kpi-sub">SKU : {{ product.sku }}</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Catégorie</div>
+                <div class="kpi-value kpi-value--compact">{{ product.category|default:"—" }}</div>
+                <div class="kpi-sub">Code-barres : {{ product.barcode|default:"—" }}</div>
+            </div>
+        </section>
+
+        {% if product.book_meta %}
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Métadonnées livre</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <tbody>
+                            <tr>
+                                <th>ISBN</th>
+                                <td><strong>{{ product.book_meta.isbn }}</strong></td>
+                                <th>Auteur</th>
+                                <td>{{ product.book_meta.author|default:"—" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Éditeur</th>
+                                <td>{{ product.book_meta.publisher|default:"—" }}</td>
+                                <th>Niveau scolaire</th>
+                                <td>{{ product.book_meta.school_level|default:"—" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endif %}
+
+        <div class="grid-2">
+            <section class="panel panel-compact">
+                <div class="panel-head">
+                    <h2>Enregistrer un mouvement de stock</h2>
+                </div>
+                <form method="post" class="product-form-card" novalidate>
+                    {% csrf_token %}
+                    {{ movement_form.as_p }}
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">Appliquer le mouvement</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel panel-compact">
+                <div class="panel-head">
+                    <h2>Historique des mouvements</h2>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Variation</th>
+                                <th>Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in movements %}
+                                <tr>
+                                    <td>{{ m.created_at|date:"d/m/Y H:i" }}</td>
+                                    <td><span class="badge-pay">{{ m.get_movement_type_display }}</span></td>
+                                    <td><strong>{{ m.quantity }}</strong></td>
+                                    <td>{{ m.note|default:"—" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="empty-cell">Aucun mouvement enregistré.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     </div>
 </div>
-
-<div style="background:#fff; padding:18px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:24px;">
-    <p><strong>SKU :</strong> {{ product.sku }} | <strong>Code-barres :</strong> {{ product.barcode|default:"—" }}</p>
-    <p><strong>Type :</strong> {{ product.get_product_type_display }} | <strong>Catégorie :</strong> {{ product.category|default:"—" }}</p>
-    <p><strong>Prix d'achat :</strong> {{ product.purchase_price }} | <strong>Prix de vente :</strong> {{ product.selling_price }} | <strong>TVA :</strong> {{ product.tax_rate }}%</p>
-    <p><strong>Stock actuel :</strong> {{ product.stock_qty }} (Seuil alerte : {{ product.min_stock_alert }})</p>
-    {% if product.book_meta %}
-        <hr>
-        <p><strong>ISBN :</strong> {{ product.book_meta.isbn }}</p>
-        <p><strong>Auteur :</strong> {{ product.book_meta.author|default:"—" }}</p>
-        <p><strong>Éditeur :</strong> {{ product.book_meta.publisher|default:"—" }}</p>
-        <p><strong>Niveau scolaire :</strong> {{ product.book_meta.school_level|default:"—" }}</p>
-    {% endif %}
-</div>
-
-<h2>Enregistrer un mouvement de stock</h2>
-<form method="post" style="background:#fff; padding:16px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:24px;">
-    {% csrf_token %}
-    {{ movement_form.as_p }}
-    <button type="submit">Appliquer le mouvement</button>
-</form>
-
-<h2>Historique des mouvements</h2>
-<table border="1" cellpadding="8" cellspacing="0" width="100%" style="border-collapse:collapse; background:#fff;">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Variation</th>
-            <th>Note</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for m in movements %}
-            <tr>
-                <td>{{ m.created_at|date:"d/m/Y H:i" }}</td>
-                <td>{{ m.get_movement_type_display }}</td>
-                <td>{{ m.quantity }}</td>
-                <td>{{ m.note|default:"—" }}</td>
-            </tr>
-        {% empty %}
-            <tr>
-                <td colspan="4" style="text-align:center;">Aucun mouvement enregistré.</td>
-            </tr>
-        {% endfor %}
-    </tbody>
-</table>
 {% endblock %}

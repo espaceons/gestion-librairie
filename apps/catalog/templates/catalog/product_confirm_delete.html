@@ -1,13 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Supprimer {{ product.title }}{% endblock %}
+{% load static %}
+{% block title %}Supprimer {{ product.title }} - Catalogue{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>Confirmer la suppression</h1>
-<p>Voulez-vous vraiment supprimer l'article <strong>{{ product.title }}</strong> ({{ product.sku }}) ?</p>
+<div class="dash-layout">
+    {% include "partials/sidebar.html" %}
 
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Oui, supprimer</button>
-    <a href="{% url 'catalog:product_detail' product.pk %}">Annuler</a>
-</form>
+    <div class="dash-main">
+        <section class="dash-hero">
+            <div>
+                <h1>Supprimer l'article</h1>
+                <p>Confirmation de suppression définitive depuis le catalogue.</p>
+            </div>
+            <div class="quick-links">
+                <button type="button" id="sidebarToggle" class="sidebar-toggle" aria-expanded="false">Menu latéral</button>
+                <a href="{% url 'catalog:product_detail' product.pk %}" class="btn-link">Retour à la fiche</a>
+                <a href="{% url 'catalog:product_list' %}" class="btn-link">Liste des articles</a>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Confirmer la suppression</h2>
+            </div>
+
+            <p style="margin:0 0 18px 0; color:var(--text-muted);">
+                Voulez-vous vraiment supprimer l'article
+                <strong style="color:var(--text-main);">{{ product.title }}</strong>
+                <span class="badge-pay">{{ product.sku }}</span> ?
+                Cette action est irréversible.
+            </p>
+
+            <form method="post" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                {% csrf_token %}
+                <button type="submit" class="btn-link" style="background:#b91c1c; color:#ffffff; border-color:#b91c1c; cursor:pointer;">
+                    Oui, supprimer
+                </button>
+                <a href="{% url 'catalog:product_detail' product.pk %}" class="btn-link">Annuler</a>
+            </form>
+        </section>
+    </div>
+</div>
 {% endblock %}

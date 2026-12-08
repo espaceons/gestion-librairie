@@ -27,9 +27,15 @@
             <div class="panel-head">
                 <h2>Filtrer les produits</h2>
             </div>
-            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher SKU, code-barres, ISBN, titre, auteur..." style="flex:1 1 260px; padding:9px 12px; border:1px solid var(--border); border-radius:9px;">
-                <select name="type" style="min-width:180px; padding:9px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-surface);">
+            <form method="get" class="filter-bar">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Rechercher SKU, code-barres, ISBN, titre, auteur..."
+                    class="filter-field filter-field--wide"
+                >
+                <select name="type" class="filter-field">
                     <option value="">Tous les types</option>
                     {% for val, label in product_types %}
                         <option value="{{ val }}" {% if product_type == val %}selected{% endif %}>{{ label }}</option>
@@ -56,6 +62,7 @@
                             <th>Type</th>
                             <th>Prix vente</th>
                             <th>Stock</th>
+                            <th>Vitrine / Catalogue</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -83,14 +90,27 @@
                                     {% endif %}
                                 </td>
                                 <td>
+                                    {% if p.show_in_catalog %}
+                                        <span class="badge-pay">Visible</span>
+                                    {% else %}
+                                        <span class="stock-warning">Masqué</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'catalog:product_toggle_catalog' p.pk %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-link" style="cursor:pointer;">
+                                            {% if p.show_in_catalog %}Masquer vitrine{% else %}Afficher vitrine{% endif %}
+                                        </button>
+                                    </form>
                                     <a href="{% url 'catalog:product_detail' p.pk %}">Détail</a> |
                                     <a href="{% url 'catalog:product_update' p.pk %}">Modifier</a> |
-                                    <a href="{% url 'catalog:product_delete' p.pk %}" style="color:#b91c1c;">Supprimer</a>
+                                    <a href="{% url 'catalog:product_delete' p.pk %}" class="btn-danger-outline">Supprimer</a>
                                 </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="7" class="empty-cell">Aucun produit trouvé.</td>
+                                <td colspan="8" class="empty-cell">Aucun produit trouvé.</td>
                             </tr>
                         {% endfor %}
                     </tbody>

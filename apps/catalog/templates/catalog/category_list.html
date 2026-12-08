@@ -27,8 +27,14 @@
             <div class="panel-head">
                 <h2>Recherche &amp; filtrage</h2>
             </div>
-            <form method="get" style="display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une catégorie ou parente..." style="flex:1 1 240px; padding:9px 12px; border:1px solid var(--border); border-radius:9px;">
+            <form method="get" class="filter-bar">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Rechercher une catégorie ou parente..."
+                    class="filter-field filter-field--wide"
+                >
                 <button type="submit" class="btn-link btn-primary-link">Rechercher</button>
                 {% if q %}
                     <a href="{% url 'catalog:category_list' %}" class="btn-link">Réinitialiser</a>
@@ -47,6 +53,7 @@
                             <th>Catégorie</th>
                             <th>Catégorie parente</th>
                             <th>Articles liés</th>
+                            <th>Vitrine</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -57,13 +64,26 @@
                                 <td>{{ cat.parent.name|default:"—" }}</td>
                                 <td>{{ cat.product_count }}</td>
                                 <td>
+                                    {% if cat.show_on_landing %}
+                                        <span class="badge-pay">Visible</span>
+                                    {% else %}
+                                        <span class="stock-warning">Masquée</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'catalog:category_toggle_landing' cat.pk %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-link" style="cursor:pointer;">
+                                            {% if cat.show_on_landing %}Masquer vitrine{% else %}Afficher vitrine{% endif %}
+                                        </button>
+                                    </form>
                                     <a href="{% url 'catalog:category_update' cat.pk %}">Modifier</a> |
-                                    <a href="{% url 'catalog:category_delete' cat.pk %}" style="color:#b91c1c;">Supprimer</a>
+                                    <a href="{% url 'catalog:category_delete' cat.pk %}" class="btn-danger-outline">Supprimer</a>
                                 </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="4" class="empty-cell">Aucune catégorie enregistrée.</td>
+                                <td colspan="5" class="empty-cell">Aucune catégorie enregistrée.</td>
                             </tr>
                         {% endfor %}
                     </tbody>

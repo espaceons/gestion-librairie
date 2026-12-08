@@ -117,12 +117,22 @@
                                 {% if form.min_stock_alert.errors %}<ul class="field-errors">{% for err in form.min_stock_alert.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
                             </div>
 
-                            <div class="field-group" style="justify-content:flex-end;">
+                            <div class="field-group">
                                 <div class="checkbox-row">
                                     {{ form.is_active }}
                                     <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
                                 </div>
+                                {% if form.is_active.help_text %}<span class="field-help">{{ form.is_active.help_text }}</span>{% endif %}
                                 {% if form.is_active.errors %}<ul class="field-errors">{% for err in form.is_active.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+                            </div>
+
+                            <div class="field-group">
+                                <div class="checkbox-row">
+                                    {{ form.show_in_catalog }}
+                                    <label for="{{ form.show_in_catalog.id_for_label }}">{{ form.show_in_catalog.label }}</label>
+                                </div>
+                                {% if form.show_in_catalog.help_text %}<span class="field-help">{{ form.show_in_catalog.help_text }}</span>{% endif %}
+                                {% if form.show_in_catalog.errors %}<ul class="field-errors">{% for err in form.show_in_catalog.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
                             </div>
                         </div>
                     </div>
@@ -167,7 +177,7 @@
                     <a href="{% url 'catalog:product_list' %}" class="btn-cancel">Annuler</a>
                     <button type="submit" class="btn-save">Enregistrer</button>
                 </div>
-            </form>
+            </form>sss
         </section>
     </div>
 </div>

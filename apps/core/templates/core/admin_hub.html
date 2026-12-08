@@ -4,6 +4,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/product_form.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -28,10 +29,12 @@
                 <div class="panel-head">
                     <h2>Ajouter un membre d'équipe</h2>
                 </div>
-                <form method="post">
+                <form method="post" class="product-form-card" novalidate>
                     {% csrf_token %}
                     {{ create_form.as_p }}
-                    <button type="submit" class="btn-link btn-primary-link">Créer le compte</button>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">Créer le compte</button>
+                    </div>
                 </form>
             </section>
 

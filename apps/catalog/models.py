@@ -4,7 +4,17 @@ from django.db import models
 
 class Category(models.Model):
     name = models.CharField(max_length=120)
-    parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True, related_name="children")
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="children",
+    )
+    show_on_landing = models.BooleanField(
+        default=True,
+        verbose_name="Afficher sur la vitrine",
+    )
 
     class Meta:
         verbose_name_plural = "Categories"
@@ -40,7 +50,11 @@ class Product(models.Model):
     stock_qty = models.IntegerField(default=0)
     min_stock_alert = models.IntegerField(default=5)
     cover_image = models.ImageField(upload_to="covers/", blank=True, null=True)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True, verbose_name="Actif")
+    show_in_catalog = models.BooleanField(
+        default=True,
+        verbose_name="Afficher dans le catalogue",
+    )
 
     def __str__(self):
         return f"{self.title} ({self.sku})"

@@ -6,7 +6,7 @@ from .models import BookMeta, Category, Product, StockMovement
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ["name", "parent"]
+        fields = ["name", "parent", "show_on_landing"]
         labels = {
             "name": "Nom de la catégorie",
             "parent": "Catégorie parente (optionnel)",
@@ -70,8 +70,9 @@ class ProductForm(forms.ModelForm):
             "tax_rate",
             "stock_qty",
             "min_stock_alert",
-            "cover_image",
             "is_active",
+            "show_in_catalog",
+            "cover_image",
         ]
 
     def __init__(self, *args, **kwargs):

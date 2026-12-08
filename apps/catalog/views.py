@@ -1,12 +1,15 @@
 # apps/catalog/views.py
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
+from core.utils import log_audit
+
 from .forms import CategoryForm, ProductForm, StockMovementForm
-from .models import Category, Product, StockMovement
+from .models import Category, Product
 from .services import apply_stock_movement
 
 
@@ -38,6 +41,11 @@ def category_create(request):
         form = CategoryForm(request.POST)
         if form.is_valid():
             category = form.save()
+            log_audit(
+                request.user,
+                "CREATION_CATEGORIE",
+                f"Création de la catégorie '{category.name}' (id={category.pk})",
+            )
             messages.success(request, f"Catégorie '{category.name}' créée.")
             return redirect("catalog:category_list")
     else:
@@ -57,6 +65,11 @@ def category_update(request, pk):
         form = CategoryForm(request.POST, instance=category)
         if form.is_valid():
             category = form.save()
+            log_audit(
+                request.user,
+                "MODIFICATION_CATEGORIE",
+                f"Mise à jour de la catégorie '{category.name}' (id={category.pk})",
+            )
             messages.success(request, f"Catégorie '{category.name}' mise à jour.")
             return redirect("catalog:category_list")
     else:
@@ -74,7 +87,13 @@ def category_delete(request, pk):
     category = get_object_or_404(Category, pk=pk)
     if request.method == "POST":
         name = category.name
+        category_id = category.pk
         category.delete()
+        log_audit(
+            request.user,
+            "SUPPRESSION_CATEGORIE",
+            f"Suppression de la catégorie '{name}' (id={category_id})",
+        )
         messages.success(request, f"Catégorie '{name}' supprimée.")
         return redirect("catalog:category_list")
 
@@ -91,13 +110,17 @@ def category_delete(request, pk):
 def product_list(request):
     q = request.GET.get("q", "").strip()
     product_type = request.GET.get("type", "").strip()
+    visibility = request.GET.get("visibility", "").strip()
 
     products = (
         Product.objects.select_related("category", "supplier", "book_meta")
         .filter(is_active=True)
         .order_by("title")
     )
-
+    if visibility == "catalog":
+        products = products.filter(show_in_catalog=True)
+    elif visibility == "hidden":
+        products = products.filter(show_in_catalog=False)
     if q:
         products = products.filter(
             Q(sku__icontains=q)
@@ -132,11 +155,19 @@ def product_detail(request, pk):
         movement_form = StockMovementForm(request.POST)
         if movement_form.is_valid():
             try:
+                movement_type = movement_form.cleaned_data["movement_type"]
+                quantity = movement_form.cleaned_data["quantity"]
+                note = movement_form.cleaned_data["note"]
                 apply_stock_movement(
                     product_id=product.pk,
-                    movement_type=movement_form.cleaned_data["movement_type"],
-                    quantity=movement_form.cleaned_data["quantity"],
-                    note=movement_form.cleaned_data["note"],
+                    movement_type=movement_type,
+                    quantity=quantity,
+                    note=note,
+                )
+                log_audit(
+                    request.user,
+                    "MOUVEMENT_STOCK",
+                    f"Article '{product.title}' (SKU: {product.sku}, id={product.pk}) : {movement_type} ({quantity}) - {note or 'sans note'}",
                 )
                 messages.success(request, "Mouvement de stock enregistré.")
                 return redirect("catalog:product_detail", pk=product.pk)
@@ -157,6 +188,11 @@ def product_create(request):
         form = ProductForm(request.POST, request.FILES)
         if form.is_valid():
             product = form.save()
+            log_audit(
+                request.user,
+                "CREATION_ARTICLE",
+                f"Création de l'article '{product.title}' (SKU: {product.sku}, id={product.pk}, stock: {product.stock_qty})",
+            )
             messages.success(request, f"Article '{product.title}' créé avec succès.")
             return redirect("catalog:product_detail", pk=product.pk)
     else:
@@ -177,6 +213,11 @@ def product_update(request, pk):
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             product = form.save()
+            log_audit(
+                request.user,
+                "MODIFICATION_ARTICLE",
+                f"Mise à jour de l'article '{product.title}' (SKU: {product.sku}, id={product.pk}, stock: {product.stock_qty})",
+            )
             messages.success(request, f"Article '{product.title}' mis à jour.")
             return redirect("catalog:product_detail", pk=product.pk)
     else:
@@ -195,8 +236,52 @@ def product_delete(request, pk):
 
     if request.method == "POST":
         title = product.title
+        sku = product.sku
+        product_id = product.pk
         product.delete()
+        log_audit(
+            request.user,
+            "SUPPRESSION_ARTICLE",
+            f"Suppression de l'article '{title}' (SKU: {sku}, id={product_id})",
+        )
         messages.success(request, f"Article '{title}' supprimé.")
         return redirect("catalog:product_list")
 
     return render(request, "catalog/product_confirm_delete.html", {"product": product})
+
+
+
+
+# visibilite dans la vitrine (article et catalogue)
+@login_required
+@require_POST
+def category_toggle_landing(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    category.show_on_landing = not category.show_on_landing
+    category.save(update_fields=["show_on_landing"])
+
+    etat = "visible sur la vitrine" if category.show_on_landing else "masquée de la vitrine"
+    log_audit(
+        request.user,
+        "MODIFICATION_CATEGORIE",
+        f"Catégorie '{category.name}' (id={category.pk}) : {etat}",
+    )
+    messages.success(request, f"Catégorie '{category.name}' : {etat}.")
+    return redirect("catalog:category_list")
+
+
+@login_required
+@require_POST
+def product_toggle_catalog(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    product.show_in_catalog = not product.show_in_catalog
+    product.save(update_fields=["show_in_catalog"])
+
+    etat = "affiché dans le catalogue/vitrine" if product.show_in_catalog else "masqué du catalogue/vitrine"
+    log_audit(
+        request.user,
+        "MODIFICATION_ARTICLE",
+        f"Article '{product.title}' (SKU: {product.sku}, id={product.pk}) : {etat}",
+    )
+    messages.success(request, f"Article '{product.title}' : {etat}.")
+    return redirect("catalog:product_list")

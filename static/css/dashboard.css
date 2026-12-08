@@ -394,3 +394,18 @@
     background: var(--primary-light);
     color: var(--primary-dark);
 }
+
+.kpi-value--compact {
+    font-size: 1.25rem;
+}
+
+.btn-danger-outline {
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.btn-danger-outline:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}

@@ -9,6 +9,7 @@ urlpatterns = [
     path("categories/new/", views.category_create, name="category_create"),
     path("categories/<int:pk>/edit/", views.category_update, name="category_update"),
     path("categories/<int:pk>/delete/", views.category_delete, name="category_delete"),
+    path("categories/<int:pk>/toggle-landing/", views.category_toggle_landing, name="category_toggle_landing"),
 
     # Articles / Produits
     path("articles/", views.product_list, name="product_list"),
@@ -16,4 +17,5 @@ urlpatterns = [
     path("articles/<int:pk>/", views.product_detail, name="product_detail"),
     path("articles/<int:pk>/edit/", views.product_update, name="product_update"),
     path("articles/<int:pk>/delete/", views.product_delete, name="product_delete"),
+    path("articles/<int:pk>/toggle-catalog/", views.product_toggle_catalog, name="product_toggle_catalog"),
 ]
