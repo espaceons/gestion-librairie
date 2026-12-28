@@ -31,7 +31,8 @@ SECRET_KEY = 'django-insecure-n4b0z+-_lklzesqg5e54%0t!l8mx$%%gth*p-2!y+%4wl$b7b=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['*','192.168.1.34',]
+CSRF_TRUSTED_ORIGINS = [ "https://*.trycloudflare.com",]
 
 
 # Application definition
@@ -52,6 +53,7 @@ INSTALLED_APPS = [
     "print_shop.apps.PrintShopConfig",
     "orders.apps.OrdersConfig",
     "reporting.apps.ReportingConfig",
+    "api.apps.ApiConfig",
 ]
 
 AUTH_USER_MODEL = "core.User"

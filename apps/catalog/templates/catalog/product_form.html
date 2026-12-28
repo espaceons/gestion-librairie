@@ -28,6 +28,23 @@
                 <h2>Fiche de l'article</h2>
             </div>
 
+            <div class="scan-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+                <input
+                    type="text"
+                    id="barcodeScanInput"
+                    placeholder="Scanner un code-barres, SKU ou ISBN puis Entrée..."
+                    autocomplete="off"
+                    value="{{ scanned_barcode|default:'' }}"
+                    style="flex:1;min-width:240px;padding:10px 12px;"
+                >
+                <button type="button" id="btnScanLookup" class="btn-link">Vérifier / Rechercher</button>
+                <button type="button" id="btnToggleCamera" class="btn-link">Caméra</button>
+            </div>
+            <div id="scanFeedback" style="margin-bottom:14px;font-size:0.9rem;"></div>
+            <div id="cameraContainer" style="display:none;margin-bottom:16px;">
+                <video id="scanVideo" playsinline style="width:100%;max-width:420px;border-radius:8px;background:#000;"></video>
+            </div>
+
             <form method="post" enctype="multipart/form-data" class="product-form-card" novalidate>
                 {% csrf_token %}
 
@@ -177,8 +194,180 @@
                     <a href="{% url 'catalog:product_list' %}" class="btn-cancel">Annuler</a>
                     <button type="submit" class="btn-save">Enregistrer</button>
                 </div>
-            </form>sss
+            </form>
         </section>
     </div>
 </div>
+
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+<script>
+    (function () {
+        const scanInput = document.getElementById("barcodeScanInput");
+        const btnLookup = document.getElementById("btnScanLookup");
+        const btnCamera = document.getElementById("btnToggleCamera");
+        const feedback = document.getElementById("scanFeedback");
+        const cameraBox = document.getElementById("cameraContainer");
+        const video = document.getElementById("scanVideo");
+
+        const barcodeField = document.getElementById("{{ form.barcode.id_for_label }}");
+        const skuField = document.getElementById("{{ form.sku.id_for_label }}");
+        const isbnField = document.getElementById("{{ form.isbn.id_for_label }}");
+        const typeField = document.getElementById("{{ form.product_type.id_for_label }}");
+
+        let stream = null;
+        let scanTimer = null;
+        let zxingControls = null;
+        let cameraActive = false;
+
+        function applyScannedCodeToForm(code) {
+            const clean = code.replace(/[^0-9A-Za-z-]/g, "");
+            if (barcodeField) barcodeField.value = clean;
+
+            const digitsOnly = clean.replace(/[^0-9]/g, "");
+            if ((digitsOnly.length === 10 || digitsOnly.length === 13) && isbnField && !isbnField.value) {
+                isbnField.value = digitsOnly;
+                if (typeField && !typeField.value) {
+                    typeField.value = "book";
+                }
+            }
+            if (skuField && !skuField.value) {
+                skuField.value = clean;
+            }
+        }
+
+        async function runLookup(rawCode) {
+            const code = (rawCode || "").trim();
+            if (!code) return;
+
+            feedback.textContent = "Recherche du code " + code + "...";
+            const url = "{% url 'catalog:barcode_lookup' %}?code=" + encodeURIComponent(code);
+            const resp = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+            const data = await resp.json();
+
+            if (!resp.ok) {
+                feedback.textContent = data.error || "Code invalide.";
+                return;
+            }
+
+            if (data.found && data.redirect_url) {
+                feedback.textContent = "Article existant : " + data.title + " (stock : " + data.stock_qty + "). Redirection...";
+                window.location.href = data.redirect_url;
+                return;
+            }
+
+            applyScannedCodeToForm(code);
+            feedback.textContent = "Nouveau code détecté (" + code + ") : champs préremplis, complétez et enregistrez.";
+        }
+
+        if (scanInput && scanInput.value.trim()) {
+            applyScannedCodeToForm(scanInput.value.trim());
+        }
+        if (scanInput) {
+            scanInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    runLookup(scanInput.value);
+                }
+            });
+        }
+        if (btnLookup) {
+            btnLookup.addEventListener("click", () => runLookup(scanInput.value));
+        }
+
+        function stopCamera() {
+            clearInterval(scanTimer);
+            scanTimer = null;
+            if (zxingControls) {
+                try { zxingControls.stop(); } catch (_) {}
+                zxingControls = null;
+            }
+            if (stream) {
+                stream.getTracks().forEach((t) => t.stop());
+                stream = null;
+            }
+            video.srcObject = null;
+            cameraBox.style.display = "none";
+            cameraActive = false;
+            if (btnCamera) btnCamera.textContent = "Caméra";
+        }
+
+        async function startNativeBarcodeDetector() {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false,
+            });
+            video.srcObject = stream;
+            cameraBox.style.display = "block";
+            await video.play();
+
+            const detector = new BarcodeDetector({
+                formats: ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e"],
+            });
+
+            scanTimer = setInterval(async () => {
+                try {
+                    const codes = await detector.detect(video);
+                    if (codes.length > 0 && codes[0].rawValue) {
+                        const value = codes[0].rawValue.trim();
+                        scanInput.value = value;
+                        stopCamera();
+                        runLookup(value);
+                    }
+                } catch (_) {}
+            }, 350);
+        }
+
+        async function startZxingCamera() {
+            if (!window.ZXingBrowser || !window.ZXingBrowser.BrowserMultiFormatReader) {
+                throw new Error("Librairie ZXing indisponible (vérifiez l'accès réseau ou le mode hors ligne).");
+            }
+            const reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+            cameraBox.style.display = "block";
+            zxingControls = await reader.decodeFromConstraints(
+                { video: { facingMode: { ideal: "environment" } }, audio: false },
+                video,
+                (result) => {
+                    if (result && result.getText) {
+                        const value = result.getText().trim();
+                        scanInput.value = value;
+                        stopCamera();
+                        runLookup(value);
+                    }
+                }
+            );
+        }
+
+        if (btnCamera) {
+            btnCamera.addEventListener("click", async () => {
+                if (cameraActive) {
+                    stopCamera();
+                    return;
+                }
+                if (!window.isSecureContext) {
+                    feedback.textContent = "Caméra bloquée en HTTP : ouvrez la page en HTTPS (ou sur localhost).";
+                    return;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    feedback.textContent = "Caméra non supportée sur ce navigateur.";
+                    return;
+                }
+
+                try {
+                    cameraActive = true;
+                    btnCamera.textContent = "Arrêter caméra";
+                    feedback.textContent = "Ouverture de la caméra arrière...";
+
+                    if ("BarcodeDetector" in window) {
+                        await startNativeBarcodeDetector();
+                    } else {
+                        await startZxingCamera();
+                    }
+                } catch (err) {
+                    stopCamera();
+                    feedback.textContent = "Impossible d'ouvrir la caméra : " + (err.message || err);
+                }
+            });
+        }
+    })();
+</script>
 {% endblock %}

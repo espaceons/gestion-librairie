@@ -25,6 +25,8 @@ urlpatterns = [
     path("reporting/", include("reporting.urls")),
     path("", include("core.urls")),
     path("catalog/", include("catalog.urls")),
+    # api
+    path("api/v1/", include("apps.api.urls")),
 ]
 
 if settings.DEBUG:

@@ -5,13 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-
 from core.utils import log_audit
-
 from .forms import CategoryForm, ProductForm, StockMovementForm
 from .models import Category, Product
 from .services import apply_stock_movement
-
+from django.http import JsonResponse
+from django.urls import reverse
 
 # --- CRUD Catégories ---
 
@@ -102,6 +101,41 @@ def category_delete(request, pk):
         "catalog/category_confirm_delete.html",
         {"category": category},
     )
+
+# Ajouter article avec code a barres (scan) et recherche par code a barres
+
+@login_required
+def barcode_lookup(request):
+    code = (request.GET.get("code") or "").strip()
+    if not code:
+        return JsonResponse({"found": False, "error": "Code vide."}, status=400)
+
+    product = (
+        Product.objects.select_related("book_meta")
+        .filter(
+            Q(barcode__iexact=code)
+            | Q(sku__iexact=code)
+            | Q(book_meta__isbn__iexact=code)
+        )
+        .first()
+    )
+
+    if product:
+        return JsonResponse({
+            "found": True,
+            "product_id": product.pk,
+            "title": product.title,
+            "sku": product.sku,
+            "stock_qty": product.stock_qty,
+            "redirect_url": reverse("catalog:product_detail", args=[product.pk]),
+        })
+
+    create_url = f"{reverse('catalog:product_create')}?barcode={code}"
+    return JsonResponse({
+        "found": False,
+        "code": code,
+        "redirect_url": create_url,
+    })
 
 
 # --- CRUD Articles & Stock ---
@@ -196,12 +230,23 @@ def product_create(request):
             messages.success(request, f"Article '{product.title}' créé avec succès.")
             return redirect("catalog:product_detail", pk=product.pk)
     else:
-        form = ProductForm()
+        scanned_barcode = (request.GET.get("barcode") or "").strip()
+        scanned_sku = (request.GET.get("sku") or "").strip()
+        initial = {}
+        if scanned_barcode:
+            initial["barcode"] = scanned_barcode
+        if scanned_sku:
+            initial["sku"] = scanned_sku
+        form = ProductForm(initial=initial or None)
 
     return render(
         request,
         "catalog/product_form.html",
-        {"form": form, "page_title": "Nouvel article"},
+        {
+            "form": form,
+            "page_title": "Nouvel article",
+            "scanned_barcode": (request.GET.get("barcode") or "").strip(),
+        },
     )
 
 

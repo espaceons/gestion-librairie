@@ -59,6 +59,8 @@ class Product(models.Model):
     def __str__(self):
         return f"{self.title} ({self.sku})"
 
+# isbn : International Standard Book Number
+# sku : Stock Keeping Unit, en français UGS ou unité de gestion des stocks
 
 class BookMeta(models.Model):
     product = models.OneToOneField(Product, on_delete=models.CASCADE, related_name="book_meta")
